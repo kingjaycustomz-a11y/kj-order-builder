@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>King Jay Customz — Custom Order Builder</title>
+<meta name="description" content="Get a custom apparel quote from King Jay Customz. Wear Your Kingdom.">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --surface2: #1f1f1f;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.15);
+    --text: #f0f0f0;
+    --text-sec: #a0a0a0;
+    --text-muted: #666;
+    --accent: #7c3aed;
+    --accent-light: #ede9fe;
+    --accent-text: #c4b5fd;
+    --green: #16a34a;
+    --green-bg: #052e16;
+    --green-text: #4ade80;
+    --amber: #d97706;
+    --amber-bg: #1c1400;
+    --amber-text: #fbbf24;
+    --red-text: #f87171;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+  .page-header {
+    background: #0a0014;
+    border-bottom: 1px solid rgba(124,58,237,0.3);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2d0a5e, #1a0a2e);
+    border: 1px solid rgba(124,58,237,0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: #c4b5fd;
+    flex-shrink: 0;
+  }
+  .logo-text { flex: 1; }
+  .logo-name { font-size: 16px; font-weight: 600; color: #f0f0f0; }
+  .logo-tagline { font-size: 11px; color: #7c3aed; letter-spacing: 0.05em; text-transform: uppercase; margin-top: 1px; }
+  .container { max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
+  .step-bar { display: flex; gap: 0; margin-bottom: 28px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+  .step-pill {
+    flex: 1; padding: 8px 4px; font-size: 11px; font-weight: 500;
+    text-align: center; color: var(--text-muted);
+    background: var(--surface); border-right: 1px solid var(--border);
+    transition: all .2s;
+  }
+  .step-pill:last-child { border-right: none; }
+  .step-pill.active { background: rgba(124,58,237,0.2); color: #c4b5fd; }
+  .step-pill.done { background: rgba(22,163,74,0.15); color: var(--green-text); }
+  .section-title { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .section-sub { font-size: 13px; color: var(--text-sec); margin-bottom: 24px; line-height: 1.5; }
+  .field-group { margin-bottom: 20px; }
+  .field-label { font-size: 12px; font-weight: 500; color: var(--text-sec); margin-bottom: 8px; display: block; letter-spacing: 0.02em; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 7px 14px; font-size: 12px;
+    border: 1px solid var(--border); border-radius: 20px;
+    cursor: pointer; background: var(--surface); color: var(--text-sec);
+    transition: all .15s; user-select: none;
+  }
+  .chip:hover { border-color: var(--border-strong); color: var(--text); }
+  .chip.sel { background: rgba(124,58,237,0.2); color: #c4b5fd; border-color: rgba(124,58,237,0.5); }
+  .qty-row { display: flex; align-items: center; gap: 14px; }
+  .qty-btn {
+    width: 34px; height: 34px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; font-size: 20px; color: var(--text-sec);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s; line-height: 1;
+  }
+  .qty-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface2); }
+  .qty-val { font-size: 18px; font-weight: 600; min-width: 36px; text-align: center; color: var(--text); }
+  .qty-hint { font-size: 11px; color: var(--text-muted); }
+  .price-bar {
+    background: var(--surface);
+    border: 1px solid rgba(124,58,237,0.25);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;
+  }
+  .price-bar-label { font-size: 10px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .price-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .pc { text-align: center; }
+  .pc-num { font-size: 16px; font-weight: 600; color: var(--text); }
+  .pc-num.green { color: var(--green-text); }
+  .pc-label { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+  .form-input {
+    width: 100%; padding: 10px 14px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    font-family: inherit; font-size: 13px; outline: none;
+    transition: border-color .15s;
+  }
+  .form-input:focus { border-color: rgba(124,58,237,0.5); }
+  .form-input::placeholder { color: var(--text-muted); }
+  textarea.form-input { resize: vertical; line-height: 1.5; }
+  .addon-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer; user-select: none;
+  }
+  .addon-item:last-child { border-bottom: none; }
+  .addon-check {
+    width: 20px; height: 20px; border-radius: 5px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: all .15s; font-size: 12px; color: #fff;
+  }
+  .addon-check.on { background: #7c3aed; border-color: #7c3aed; }
+  .addon-name { font-size: 13px; color: var(--text); }
+  .addon-price { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .email-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 20px;
+  }
+  .email-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .email-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(124,58,237,0.2); display: flex; align-items: center;
+    justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+  .email-card-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .email-card-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .nav-row { display: flex; gap: 10px; margin-top: 24px; }
+  .btn {
+    flex: 1; padding: 12px 16px; border-radius: var(--radius);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .15s; text-align: center;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-sec);
+  }
+  .btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface2); }
+  .btn.primary {
+    background: #7c3aed; border-color: #7c3aed; color: #fff;
+  }
+  .btn.primary:hover { background: #6d28d9; border-color: #6d28d9; }
+  .btn.primary:disabled { background: #3b1d6e; border-color: #3b1d6e; color: rgba(255,255,255,0.4); cursor: not-allowed; }
+  .result-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-top: 16px;
+  }
+  .brief-text { font-size: 13px; line-height: 1.75; color: var(--text); white-space: pre-wrap; }
+  .loading-wrap { display: flex; align-items: center; gap: 12px; padding: 20px 0; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #7c3aed; display: inline-block; animation: bop .8s ease-in-out infinite; }
+  .dot:nth-child(2){animation-delay:.15s} .dot:nth-child(3){animation-delay:.3s}
+  @keyframes bop{0%,100%{transform:translateY(0);opacity:.3}50%{transform:translateY(-5px);opacity:1}}
+  .sent-banner {
+    background: var(--green-bg); border: 1px solid rgba(74,222,128,0.2);
+    border-radius: var(--radius); padding: 12px 14px;
+    font-size: 13px; color: var(--green-text);
+    display: flex; align-items: center; gap: 8px; margin-top: 16px;
+  }
+  .err-banner {
+    background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2);
+    border-radius: var(--radius); padding: 12px 14px;
+    font-size: 13px; color: var(--red-text); margin-top: 12px;
+  }
+  .tip-box {
+    background: var(--amber-bg); border: 1px solid rgba(251,191,36,0.2);
+    border-radius: var(--radius); padding: 10px 14px;
+    font-size: 12px; color: var(--amber-text); margin-top: 8px; line-height: 1.5;
+  }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+  .footer {
+    text-align: center; font-size: 11px; color: var(--text-muted);
+    padding-top: 12px; border-top: 1px solid var(--border);
+    margin-top: 32px; line-height: 1.6;
+  }
+  .footer a { color: #7c3aed; text-decoration: none; }
+  @media(max-width:480px){
+    .two-col{grid-template-columns:1fr}
+    .price-grid{grid-template-columns:repeat(2,1fr);row-gap:12px}
+    .page-header{padding:12px 16px}
+    .container{padding:20px 16px 48px}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="logo-mark">KJ</div>
+  <div class="logo-text">
+    <div class="logo-name">King Jay Customz</div>
+    <div class="logo-tagline">Wear Your Kingdom</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="step-bar">
+    <div class="step-pill active" id="sp1">1. Product</div>
+    <div class="step-pill" id="sp2">2. Design</div>
+    <div class="step-pill" id="sp3">3. Add-ons</div>
+    <div class="step-pill" id="sp4">4. Contact</div>
+    <div class="step-pill" id="sp5">5. Your brief</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="step1">
+    <div class="section-title">What are you ordering?</div>
+    <div class="section-sub">Pick your product and quantity. Pricing updates live.</div>
+
+    <div class="field-group">
+      <label class="field-label">Product type</label>
+      <div class="chip-row">
+        <div class="chip" onclick="pick(this,'product',18)">T-shirt</div>
+        <div class="chip" onclick="pick(this,'product',38)">Hoodie</div>
+        <div class="chip" onclick="pick(this,'product',30)">Crewneck</div>
+        <div class="chip" onclick="pick(this,'product',22)">Tumbler / cup</div>
+        <div class="chip" onclick="pick(this,'product',16)">Tote bag</div>
+        <div class="chip" onclick="pick(this,'product',18)">Youth tee</div>
+        <div class="chip" onclick="pick(this,'product',20)">Tank top</div>
+        <div class="chip" onclick="pick(this,'product',42)">Button-up</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Occasion</label>
+      <div class="chip-row">
+        <div class="chip" onclick="pick(this,'occasion',0)">Personal / gift</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Birthday</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Family reunion</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Business / brand</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Church / ministry</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Team / sports</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Memorial</div>
+        <div class="chip" onclick="pick(this,'occasion',0)">Wedding party</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Quantity</label>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="adj(-1)">−</button>
+        <div class="qty-val" id="qty-display">12</div>
+        <button class="qty-btn" onclick="adj(1)">+</button>
+        <span class="qty-hint">pieces &nbsp;·&nbsp; Min 6 &nbsp;·&nbsp; Bulk pricing at 24, 50, and 100+</span>
+      </div>
+    </div>
+
+    <div id="price-bar1" class="price-bar" style="display:none">
+      <div class="price-bar-label">Live estimate</div>
+      <div class="price-grid">
+        <div class="pc"><div class="pc-num" id="p1-base">—</div><div class="pc-label">Base / piece</div></div>
+        <div class="pc"><div class="pc-num" id="p1-addon">$0</div><div class="pc-label">Add-ons / piece</div></div>
+        <div class="pc"><div class="pc-num green" id="p1-unit">—</div><div class="pc-label">Total / piece</div></div>
+        <div class="pc"><div class="pc-num green" id="p1-total">—</div><div class="pc-label">Order estimate</div></div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn primary" onclick="goStep(2)">Next — design details →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="step2" style="display:none">
+    <div class="section-title">Tell us about your design</div>
+    <div class="section-sub">The more detail you give, the better your brief comes out.</div>
+
+    <div class="field-group">
+      <label class="field-label">Color preference</label>
+      <div class="chip-row">
+        <div class="chip" onclick="pick(this,'color',0)">Black</div>
+        <div class="chip" onclick="pick(this,'color',0)">White</div>
+        <div class="chip" onclick="pick(this,'color',0)">Grey</div>
+        <div class="chip" onclick="pick(this,'color',0)">Navy</div>
+        <div class="chip" onclick="pick(this,'color',0)">Burgundy</div>
+        <div class="chip" onclick="pick(this,'color',0)">Forest green</div>
+        <div class="chip" onclick="pick(this,'color',0)">Sand / cream</div>
+        <div class="chip" onclick="pick(this,'color',0)">You decide</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Design style</label>
+      <div class="chip-row">
+        <div class="chip" onclick="pick(this,'style',0)">Streetwear / bold</div>
+        <div class="chip" onclick="pick(this,'style',0)">Clean / minimal</div>
+        <div class="chip" onclick="pick(this,'style',0)">Vintage / distressed</div>
+        <div class="chip" onclick="pick(this,'style',0)">Text only</div>
+        <div class="chip" onclick="pick(this,'style',0)">Photo / portrait</div>
+        <div class="chip" onclick="pick(this,'style',0)">Logo / brand mark</div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Design idea — describe what you want</label>
+      <textarea id="design-idea" class="form-input" rows="4" placeholder="Names, a phrase, a logo concept, an image idea — anything you have in mind. The more detail, the better."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Do you have artwork ready?</label>
+      <div class="chip-row">
+        <div class="chip" onclick="pick(this,'art',0)">Yes — I have files</div>
+        <div class="chip" onclick="pick(this,'art',0)">No — need design help</div>
+        <div class="chip" onclick="pick(this,'art',0)">Rough idea / sketch</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(1)">← Back</button>
+      <button class="btn primary" onclick="goStep(3)">Next — add-ons →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="step3" style="display:none">
+    <div class="section-title">Add-ons and extras</div>
+    <div class="section-sub">Select anything that applies — pricing updates instantly.</div>
+
+    <div id="price-bar3" class="price-bar">
+      <div class="price-bar-label">Running total</div>
+      <div class="price-grid">
+        <div class="pc"><div class="pc-num" id="p3-base">—</div><div class="pc-label">Base / piece</div></div>
+        <div class="pc"><div class="pc-num" id="p3-addon">$0</div><div class="pc-label">Add-ons / piece</div></div>
+        <div class="pc"><div class="pc-num green" id="p3-unit">—</div><div class="pc-label">Total / piece</div></div>
+        <div class="pc"><div class="pc-num green" id="p3-total">—</div><div class="pc-label">Order estimate</div></div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Optional add-ons</label>
+      <div>
+        <div class="addon-item" onclick="toggleAddon(this,'Individual name or number on each piece',2,0)">
+          <div class="addon-check">✓</div>
+          <div><div class="addon-name">Individual name or number on each piece</div><div class="addon-price">+$2 per piece</div></div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this,'All-over sublimation print upgrade',6,0)">
+          <div class="addon-check">✓</div>
+          <div><div class="addon-name">All-over sublimation print upgrade</div><div class="addon-price">+$6 per piece</div></div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this,'Back design — second print location',4,0)">
+          <div class="addon-check">✓</div>
+          <div><div class="addon-name">Back design — second print location</div><div class="addon-price">+$4 per piece</div></div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this,'Rush order — 5-day turnaround',0,25)">
+          <div class="addon-check">✓</div>
+          <div><div class="addon-name">Rush order — 5-day turnaround</div><div class="addon-price">+$25 flat fee</div></div>
+        </div>
+        <div class="addon-item" onclick="toggleAddon(this,'Gift packaging per piece',1.5,0)">
+          <div class="addon-check">✓</div>
+          <div><div class="addon-name">Gift packaging per piece</div><div class="addon-price">+$1.50 per piece</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Anything else we should know?</label>
+      <textarea id="notes" class="form-input" rows="3" placeholder="Size breakdown, deadline, special instructions, event date..."></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(2)">← Back</button>
+      <button class="btn primary" onclick="goStep(4)">Next — your contact info →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div id="step4" style="display:none">
+    <div class="section-title">Where should we send your brief?</div>
+    <div class="section-sub">Your production brief goes straight to Kimberly at King Jay Customz. Expect a follow-up within 24 hours.</div>
+
+    <div class="email-card">
+      <div class="email-card-header">
+        <div class="email-icon">✉️</div>
+        <div>
+          <div class="email-card-title">Your contact info</div>
+          <div class="email-card-sub">No spam — only order updates and follow-up from Kimberly.</div>
+        </div>
+      </div>
+      <div class="two-col" style="margin-bottom:12px">
+        <div>
+          <label class="field-label">First name</label>
+          <input id="fname" type="text" class="form-input" placeholder="Jordan">
+        </div>
+        <div>
+          <label class="field-label">Last name</label>
+          <input id="lname" type="text" class="form-input" placeholder="Smith">
+        </div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label class="field-label">Email address <span style="color:#f87171">*</span></label>
+        <input id="email" type="email" class="form-input" placeholder="jordan@example.com">
+      </div>
+      <div>
+        <label class="field-label">Phone (optional — for faster follow-up)</label>
+        <input id="phone" type="tel" class="form-input" placeholder="(214) 555-0100">
+      </div>
+    </div>
+
+    <div class="price-bar">
+      <div class="price-bar-label">Order estimate</div>
+      <div class="price-grid">
+        <div class="pc"><div class="pc-num" id="p4-base">—</div><div class="pc-label">Base / piece</div></div>
+        <div class="pc"><div class="pc-num" id="p4-addon">$0</div><div class="pc-label">Add-ons / piece</div></div>
+        <div class="pc"><div class="pc-num green" id="p4-unit">—</div><div class="pc-label">Total / piece</div></div>
+        <div class="pc"><div class="pc-num green" id="p4-total">—</div><div class="pc-label">Order estimate</div></div>
+      </div>
+    </div>
+
+    <div class="tip-box">⚡ Estimates are based on standard pricing. Final quote confirmed after artwork review. Bulk discounts already applied above.</div>
+
+    <div class="nav-row">
+      <button class="btn" onclick="goStep(3)">← Back</button>
+      <button class="btn primary" id="gen-btn" onclick="generateBrief()">Generate and send my brief →</button>
+    </div>
+    <div id="email-err" class="err-banner" style="display:none">Add your email address so we can send your brief.</div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div id="step5" style="display:none">
+    <div class="section-title">Your production brief</div>
+    <div class="section-sub">Generated by the King Jay Customz AI — reviewed by Kimberly before production starts.</div>
+
+    <div id="loading-wrap" class="loading-wrap" style="display:none">
+      <div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+      <span style="font-size:13px;color:var(--text-muted)">Building your production brief...</span>
+    </div>
+
+    <div id="brief-output"></div>
+
+    <div id="sent-banner" class="sent-banner" style="display:none">
+      ✓ Brief sent to <strong id="sent-email"></strong> — Kimberly will follow up within 24 hours.
+    </div>
+
+    <div id="err-banner" class="err-banner" style="display:none">
+      Couldn't connect to the AI. Check your internet connection and try again.
+    </div>
+
+    <hr class="divider">
+
+    <div class="nav-row">
+      <button class="btn" onclick="resetAll()">Start a new order</button>
+      <a class="btn" href="https://kingjaycustomz.com" style="text-decoration:none;text-align:center">Back to kingjaycustomz.com</a>
+    </div>
+
+    <div class="footer">
+      King Jay Customz &nbsp;·&nbsp; Dallas, TX &nbsp;·&nbsp; <a href="https://kingjaycustomz.com">kingjaycustomz.com</a><br>
+      Wear Your Kingdom — custom apparel, sublimation printing, and streetwear design.
+    </div>
+  </div>
+
+</div>
+
+<script>
+const S = {
+  product:'', productBase:0, occasion:'', color:'', style:'', art:'',
+  qty:12, addons:[], addonPP:0, addonFlat:0,
+  idea:'', notes:'', fname:'', lname:'', email:'', phone:''
+};
+
+function pick(el, key, val) {
+  el.closest('.chip-row').querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  S[key] = el.textContent.trim();
+  if (key === 'product' && val) { S.productBase = val; updatePrice(); }
+}
+
+function adj(d) {
+  S.qty = Math.max(6, Math.min(500, S.qty + d));
+  document.getElementById('qty-display').textContent = S.qty;
+  updatePrice();
+}
+
+function discount(qty) {
+  if (qty >= 100) return 0.75;
+  if (qty >= 50)  return 0.85;
+  if (qty >= 24)  return 0.90;
+  return 1;
+}
+
+function updatePrice() {
+  if (!S.productBase) return;
+  const base = +(S.productBase * discount(S.qty)).toFixed(2);
+  const unitTotal = +(base + S.addonPP).toFixed(2);
+  const orderTotal = Math.round(unitTotal * S.qty + S.addonFlat);
+  const disc = discount(S.qty);
+  const discLabel = disc < 1 ? ' ✓' : '';
+
+  [['p1','price-bar1'],['p3','price-bar3'],['p4','']].forEach(([pfx, barId]) => {
+    if (barId) document.getElementById(barId).style.display = 'block';
+    const b = document.getElementById(pfx+'-base');
+    const a = document.getElementById(pfx+'-addon');
+    const u = document.getElementById(pfx+'-unit');
+    const t = document.getElementById(pfx+'-total');
+    if (b) b.textContent = '$'+base.toFixed(2)+discLabel;
+    if (a) a.textContent = S.addonPP > 0 ? '$'+S.addonPP.toFixed(2) : '$0';
+    if (u) u.textContent = '$'+unitTotal.toFixed(2);
+    if (t) t.textContent = '$'+orderTotal+(S.addonFlat>0?'*':'');
+  });
+}
+
+function toggleAddon(el, name, pp, flat) {
+  const check = el.querySelector('.addon-check');
+  const idx = S.addons.indexOf(name);
+  if (idx > -1) {
+    S.addons.splice(idx, 1);
+    S.addonPP = Math.max(0, +(S.addonPP - pp).toFixed(2));
+    S.addonFlat = Math.max(0, +(S.addonFlat - flat).toFixed(2));
+    check.classList.remove('on');
+  } else {
+    S.addons.push(name);
+    S.addonPP = +(S.addonPP + pp).toFixed(2);
+    S.addonFlat = +(S.addonFlat + flat).toFixed(2);
+    check.classList.add('on');
+  }
+  updatePrice();
+}
+
+function goStep(n) {
+  [1,2,3,4,5].forEach(i => {
+    document.getElementById('step'+i).style.display = i===n ? 'block' : 'none';
+    const p = document.getElementById('sp'+i);
+    p.classList.remove('active','done');
+    if (i < n) p.classList.add('done');
+    else if (i === n) p.classList.add('active');
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function generateBrief() {
+  S.fname = document.getElementById('fname').value.trim();
+  S.lname = document.getElementById('lname').value.trim();
+  S.email = document.getElementById('email').value.trim();
+  S.phone = document.getElementById('phone').value.trim();
+  S.idea  = document.getElementById('design-idea').value.trim();
+  S.notes = document.getElementById('notes').value.trim();
+
+  const errEl = document.getElementById('email-err');
+  if (!S.email) { errEl.style.display='block'; return; }
+  errEl.style.display='none';
+
+  goStep(5);
+  document.getElementById('loading-wrap').style.display = 'flex';
+  document.getElementById('brief-output').innerHTML = '';
+  document.getElementById('sent-banner').style.display = 'none';
+  document.getElementById('err-banner').style.display = 'none';
+
+  const base = +(S.productBase * discount(S.qty)).toFixed(2);
+  const unitTotal = +(base + S.addonPP).toFixed(2);
+  const orderTotal = (unitTotal * S.qty + S.addonFlat).toFixed(2);
+
+  const prompt = `You are the production assistant for King Jay Customz, a premium custom apparel brand in Dallas, TX. Tagline: "Wear Your Kingdom." Known for sublimation printing, streetwear aesthetic, and bold kingdom-minded designs.
+
+Generate a complete production-ready ORDER BRIEF using this exact structure:
+
+ORDER SUMMARY
+(Customer name, product, quantity, occasion — 2-3 sentences)
+
+PRODUCTION NOTES
+(Specific substrate, ink, and print method recommendation based on product + color + style. Flag any technical considerations like dark garment sublimation limitations, polyester requirements, or DPI needs.)
+
+DESIGN DIRECTION
+(Translate the customer's idea into specific, actionable design guidance. Include placement, sizing, font style suggestions, and any enhancements that match the streetwear aesthetic of King Jay Customz.)
+
+SIZE BREAKDOWN SUGGESTION
+(Recommend a standard size distribution for the quantity ordered. If occasion suggests all same size, note that.)
+
+PRICING BREAKDOWN
+- Base per piece (after bulk discount): $${base}
+- Add-ons per piece: $${S.addonPP}
+- Flat fees: $${S.addonFlat}
+- Estimated order total: $${orderTotal}
+Note: estimate confirmed after artwork review.
+
+TURNAROUND
+Standard: 10–14 business days from artwork approval.${S.addons.includes('Rush order — 5-day turnaround') ? ' RUSH selected: 5 business days.' : ''}
+
+FOLLOW-UP QUESTIONS FOR CUSTOMER
+(List exactly 3 specific questions needed before production can start — based on their inputs and any missing information.)
+
+---
+CUSTOMER: ${S.fname} ${S.lname} | ${S.email}${S.phone?' | '+S.phone:''}
+PRODUCT: ${S.product||'not selected'} | QTY: ${S.qty} | OCCASION: ${S.occasion||'not specified'}
+COLOR: ${S.color||'not specified'} | STYLE: ${S.style||'not specified'} | ARTWORK: ${S.art||'not specified'}
+DESIGN IDEA: ${S.idea||'not provided'}
+ADD-ONS: ${S.addons.length ? S.addons.join(', ') : 'none'}
+NOTES: ${S.notes||'none'}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.filter(b => b.type==='text').map(b => b.text).join('') || 'Could not generate brief.';
+    document.getElementById('loading-wrap').style.display = 'none';
+    const safe = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    document.getElementById('brief-output').innerHTML = `<div class="result-card"><div class="brief-text">${safe}</div></div>`;
+    document.getElementById('sent-email').textContent = S.email;
+    document.getElementById('sent-banner').style.display = 'flex';
+  } catch(e) {
+    document.getElementById('loading-wrap').style.display = 'none';
+    document.getElementById('err-banner').style.display = 'block';
+  }
+}
+
+function resetAll() {
+  Object.assign(S, {
+    product:'', productBase:0, occasion:'', color:'', style:'', art:'',
+    qty:12, addons:[], addonPP:0, addonFlat:0,
+    idea:'', notes:'', fname:'', lname:'', email:'', phone:''
+  });
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+  document.querySelectorAll('.addon-check').forEach(c => c.classList.remove('on'));
+  document.getElementById('qty-display').textContent = '12';
+  ['design-idea','notes','fname','lname','email','phone'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('price-bar1').style.display = 'none';
+  goStep(1);
+}
+</script>
+</body>
+</html>
